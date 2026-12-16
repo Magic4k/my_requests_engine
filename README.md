@@ -4,9 +4,9 @@
 ![Python](https://img.shields.io/badge/python-3.10%2B-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
-A modular, credential-free Python HTTP infrastructure and multithreaded workflow engine. It separates session identity, proxy allocation, request signing, header normalization, retry/backoff handling, and concurrent execution into reusable, unit-tested components.
+A modular Python HTTP and multithreading library I built to stop repeating the same boilerplate across automation scripts. It keeps all credentials out of the codebase and separates session handling, proxies, browser headers, request signing, retries, and worker threads into clean, unit-tested modules.
 
-## Architecture
+## How It Fits Together
 
 ```mermaid
 flowchart LR
@@ -25,17 +25,17 @@ flowchart LR
 
 ## Modules (`request_core/`)
 
-| Module | Responsibility |
+| Module | What It Does |
 | --- | --- |
-| `config.py` | Typed dataclasses (`ProxyConfig`, `FingerprintConfig`, `RetryConfig`, `EngineConfig`) plus JSON, key-value, and environment loaders. |
-| `useragents.py` | Curated desktop and mobile browser catalog paired with verified `curl_cffi` TLS profiles and high-entropy Client Hints. |
-| `fingerprint.py` | Thread-safe, deduplicated or deterministic (`seed_key`) browser personas aligning UA, TLS, `sec-ch-ua*`, locale, and DST timezone. |
-| `metadata.py` | Origin-isolated header builders (`navigate`, `xhr`, `form`, `cors`), automatic `Origin` and `Sec-Fetch-Site` computation, `Retry-After` parsing, and `Set-Cookie` syncing. |
-| `signatures.py` | TLS profile resolution/fallback, HMAC signing, SHA/MD5 digests, RFC 9530 `Content-Digest`, W3C `traceparent`, Hashcash PoW, and pluggable `RequestSigner` hooks. |
-| `proxy.py` | Thread-safe `ProxyManager`, `StickyPortAllocator`, URL/list/file/rotating proxy modes, credential masking, geo lookup, and IP warming. |
-| `session.py` | Context-managed `RequestSession` and `SessionFactory` with automatic 429/transient retry backoff and graceful fallback from `curl_cffi` to `requests`. |
-| `threading_engine.py` | `FlowEngine`, `WorkerContext`, `BaseFlow`, `AtomicWorkQueue`, crash-safe `FileLineQueue` (with `REQUEUE` line restoration), `InfiniteSlotQueue`, exact `target_successes` stop, rate limiters, `CircuitBreaker`, `SingleInstanceLock`, and cooperative signal drain. |
-| `telemetry.py` | Thread-safe `ExecutionMetrics` (throughput, failure breakdown, ETA) and deduplicated `ThreadSafeFileSink`. |
+| `config.py` | Typed config classes (`ProxyConfig`, `FingerprintConfig`, `RetryConfig`, `EngineConfig`) plus JSON, key-value, and env loaders. |
+| `useragents.py` | Desktop and mobile browser list paired with matching `curl_cffi` TLS profiles and Client Hints headers. |
+| `fingerprint.py` | Thread-safe browser profiles that keep User-Agent, TLS, `sec-ch-ua*`, locale, and timezone lined up (random or fixed via `seed_key`). |
+| `metadata.py` | Builds headers by request type (`navigate`, `xhr`, `form`, `cors`), calculates `Origin` and `Sec-Fetch-Site`, parses `Retry-After`, and syncs `Set-Cookie`. |
+| `signatures.py` | TLS profile fallback, HMAC signing, SHA/MD5 hashing, RFC 9530 `Content-Digest`, W3C `traceparent`, Hashcash PoW, and custom `RequestSigner` hooks. |
+| `proxy.py` | Thread-safe `ProxyManager`, `StickyPortAllocator`, URL/list/file/rotating proxy support, password masking in logs, geo lookup, and IP warmup. |
+| `session.py` | Context-managed `RequestSession` and `SessionFactory` with automatic 429/5xx retries and fallback from `curl_cffi` to `requests`. |
+| `threading_engine.py` | `FlowEngine`, `WorkerContext`, `BaseFlow`, `AtomicWorkQueue`, crash-safe `FileLineQueue` (returns unfinished lines on `REQUEUE`), `InfiniteSlotQueue`, exact `target_successes` stop, rate limiters, `CircuitBreaker`, `SingleInstanceLock`, and clean `Ctrl+C` shutdown. |
+| `telemetry.py` | Thread-safe `ExecutionMetrics` (speed, error counts, latency) and deduplicated `ThreadSafeFileSink`. |
 
 ## Installation
 
@@ -48,10 +48,10 @@ pip install -e .
 Optional extras:
 
 ```bash
-# Enable curl_cffi TLS impersonation support
+# Add curl_cffi TLS profile support
 pip install -e ".[tls]"
 
-# Install pytest for running the test suite
+# Add pytest for running tests
 pip install -e ".[dev]"
 ```
 
@@ -91,18 +91,18 @@ print(f"Done: {summary.succeeded}/{summary.total_tasks} ({summary.rate_per_min}/
 
 ## Offline Demos & Tests
 
-Both examples spin up a local loopback HTTP server and require no external network access or credentials:
+Both examples start a local HTTP server on `127.0.0.1` so you can run everything offline with no external sites or credentials:
 
 ```bash
 python examples/quickstart_batch.py
 python examples/quickstart_continuous.py
 ```
 
-Run the unit test suite:
+Run the test suite:
 
 ```bash
 pytest -v
-# or using the standard library runner:
+# or with unittest:
 python -m unittest discover -s tests -v
 ```
 
