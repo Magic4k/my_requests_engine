@@ -316,8 +316,17 @@ class RequestSession:
         if headers:
             req_headers.update({str(k): str(v) for k, v in headers.items()})
 
+        send_data = data
+        send_json = json
         if sign and self._signers:
             body_preview = _serialize_body_preview(data, json)
+            if json is not None and data is None and body_preview is not None:
+                # Send the exact serialized bytes that were signed so wire bytes match
+                # across both curl_cffi and requests transports (which differ on JSON spacing).
+                send_data = body_preview
+                send_json = None
+                if not any(k.lower() == "content-type" for k in req_headers):
+                    req_headers["content-type"] = "application/json"
             param_dict = dict(params) if params else None
             for signer in self._signers:
                 signed_hdrs = signer.sign(method.upper(), url, dict(req_headers), body_preview, param_dict)
@@ -349,8 +358,8 @@ class RequestSession:
                     url=url,
                     headers=req_headers if req_headers else None,
                     params=params,
-                    data=data,
-                    json=json,
+                    data=send_data,
+                    json=send_json,
                     timeout=timeout,
                     allow_redirects=allow_redirects,
                     **kwargs,
