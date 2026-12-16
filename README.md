@@ -6,6 +6,27 @@
 
 A modular Python HTTP and multithreading library I built to stop repeating the same boilerplate across automation scripts. It keeps all credentials out of the codebase and separates session handling, proxies, browser headers, request signing, retries, and worker threads into clean, unit-tested modules.
 
+## Why I Built This
+
+Plain `requests` scripts work fine for one-off calls, but once you run 10 to 50 worker threads at once, the same four bugs show up every time:
+
+1. **Proxy and port leaks:** Threads collide on sticky proxy ports or forget to release them on errors. `StickyPortAllocator` and `ProxyLease` manage leases cleanly and mask passwords (`masked_url`) before anything hits the logs.
+2. **Mismatched headers and TLS:** Sending Chrome headers with a mismatched TLS profile or leaking `Origin` headers across domains causes flaky 403s. `FingerprintEngine` and `metadata.py` build origin-isolated headers matched to the TLS profile and geo timezone.
+3. **Lost work items on crashes or `Ctrl+C`:** `FileLineQueue` rewrites the input file atomically (`os.replace`) and restores lines on `REQUEUE`, while `SIGINT`/`SIGTERM` handlers wake up every worker sleep immediately so sessions close cleanly.
+4. **Silent overshooting and hammering failing servers:** `FlowEngine` reserves exact `target_successes` slots under a lock so 10 concurrent threads stop at the exact target, backed by `TokenBucketRateLimiter` and `CircuitBreaker`.
+
+## Screenshots & Live Output
+
+### Origin Isolation, HMAC Signing & Sticky Port Cleanup
+<p align="center">
+  <img src="./assets/screenshots/02_signed_session_flow.png" alt="RequestSession Signed Flow and Proxy Masking" width="92%" />
+</p>
+
+### Offline Unit Tests & Loopback Demos (`pytest -v`)
+<p align="center">
+  <img src="./assets/screenshots/01_tests_and_demos.png" alt="Unit Tests and Offline Demos Output" width="92%" />
+</p>
+
 ## How It Fits Together
 
 ```mermaid
