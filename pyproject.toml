@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "my-requests-engine"
+version = "1.0.0"
+description = "Modular Python HTTP session infrastructure and multithreaded flow engine with TLS/fingerprint management, proxy pooling, request signing, and crash-safe queues."
+readme = "README.md"
+license = { text = "MIT" }
+authors = [
+  { name = "Mahmoud Ashraf", email = "mahmoud.ashraf.ak@gmail.com" }
+]
+requires-python = ">=3.10"
+dependencies = [
+  "requests>=2.31.0",
+]
+
+[project.optional-dependencies]
+tls = [
+  "curl_cffi>=0.7.0",
+]
+dev = [
+  "pytest>=8.0.0",
+]
+
+[tool.setuptools.packages.find]
+include = ["request_core*"]
