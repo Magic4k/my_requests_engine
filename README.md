@@ -4,6 +4,10 @@
 ![Python](https://img.shields.io/badge/python-3.10%2B-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
+<p align="center">
+  <img src="./assets/architecture.gif" alt="my_requests_engine Bird's-Eye Architecture" width="100%" />
+</p>
+
 A modular Python HTTP and multithreading library I built to stop repeating the same boilerplate across automation scripts. It keeps all credentials out of the codebase and separates session handling, proxies, browser headers, request signing, retries, and worker threads into clean, unit-tested modules.
 
 ## Why I Built This
